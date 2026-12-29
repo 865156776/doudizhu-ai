@@ -38,7 +38,8 @@ public final class DoudizhuEngine {
         for(int len=2;len<=size/3;len++){
             int core=findTripleRun(n,len);
             if(core>0){
-                int remain=size-len*3, outside=0, pairOutside=0, bad=false;
+                int remain=size-len*3, outside=0, pairOutside=0;
+                boolean bad=false;
                 for(int r=3;r<=17;r++){
                     int c=n[r];if(r>=core&&r<core+len)c-=3;
                     if(c<0){bad=true;break;}
