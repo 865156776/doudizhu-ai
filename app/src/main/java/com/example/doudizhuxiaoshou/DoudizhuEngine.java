@@ -21,7 +21,7 @@ public final class DoudizhuEngine {
     public static void shuffle(List<Integer> deck) { Collections.shuffle(deck); }
     public static Play classify(List<Integer> cards) {
         if (cards == null || cards.isEmpty()) return invalid();
-        int[] n = new int[18]; for (int r: cards) { if(r<3||r>17) return invalid(); n[r]++; }
+        int[] n = new int[18]; for (int r: cards) { if(r<3||r>17) return invalid(); n[r]++; if(n[r]>(r>=16?1:4))return invalid(); }
         int size=cards.size(), distinct=0, single=0, pair=0, triple=0, four=0, rank=0;
         for(int r=3;r<=17;r++) if(n[r]>0){distinct++;rank=r; if(n[r]==1)single++; else if(n[r]==2)pair++; else if(n[r]==3)triple++; else if(n[r]==4)four++; else return invalid();}
         if(size==1)return play(Type.SINGLE,rank,1,size);
@@ -34,6 +34,16 @@ public final class DoudizhuEngine {
         if(distinct==size&&size>=5&&straightRanks(n,size))return play(Type.STRAIGHT,rank,size,size);
         if(size>=6&&size%2==0&&pair==distinct&&distinct==size/2&&consecutive(n,2))return play(Type.PAIR_STRAIGHT,rank,distinct,size);
         return invalid();
+    }
+    /** 判断 candidate 是否能压过 target。 */
+    public static boolean canBeat(List<Integer> candidate,List<Integer> target) {
+        Play a=classify(candidate), b=classify(target);
+        if(!a.valid()||!b.valid())return false;
+        if(a.type==Type.ROCKET)return b.type!=Type.ROCKET;
+        if(b.type==Type.ROCKET)return false;
+        if(a.type==Type.BOMB&&b.type!=Type.BOMB)return true;
+        if(b.type==Type.BOMB&&a.type!=Type.BOMB)return false;
+        return a.type==b.type&&a.cardCount==b.cardCount&&a.length==b.length&&a.mainRank>b.mainRank;
     }
     private static boolean straightRanks(int[] n,int size){return consecutive(n,1)&&highestPresent(n)<=14;}
     private static boolean consecutive(int[] n,int count){int lo=18,hi=0,total=0;for(int r=3;r<=17;r++)if(n[r]>0){if(n[r]!=count)return false;lo=Math.min(lo,r);hi=Math.max(hi,r);total++;}return total>0&&hi-lo+1==total&&hi<=14;}
